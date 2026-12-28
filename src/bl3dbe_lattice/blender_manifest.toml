@@ -1,0 +1,24 @@
+schema_version = "1.0.0"
+
+id = "bl3dbe_lattice"
+version = "0.4.0"
+name = "3dbe Lattice"
+tagline = "TPMS + Beam Grid lattice fill for any container mesh"
+maintainer = "Yolk Studio <czanimator@gmail.com>"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+tags = ["Geometry Nodes", "Mesh", "Modeling"]
+
+[build]
+paths = [
+  "__init__.py",
+  "constants.py",
+  "nodes.py",
+  "properties.py",
+  "operators.py",
+  "ui.py",
+]

@@ -1,39 +1,13 @@
-"""
-3dbe Lattice — Geometry Nodes builder
-=====================================
-Run inside Blender (Scripting tab → Open → Run Script).
-Will be packaged as a proper Blender addon in a follow-up step.
+"""Geometry-nodes builder for the 3dbe Lattice group.
 
-What it does
-------------
-Creates a Geometry Nodes group called "3dbe Lattice" that fills a custom
-container mesh with a parametric lattice — selectable between TPMS surfaces
-(Gyroid, Schwarz-P, Schwarz-D, Neovius) and a Beam Grid SDF.
-
-Pipeline:
-    container mesh
-        │
-        ├─ Bounding Box (padded)
-        │       │
-        │       └─► Volume Cube with chosen field SDF ─┐
-        │                                              │
-        └─► Geometry Proximity + Sample Normal ────────┤
-                                                       │ MIN(field, mesh-inside)
-                                                       ▼
-                                              Volume to Mesh ─► Smooth ─► out
-
-No mesh boolean — clipping is implicit in the SDF density combination.
-
-Run with no selection → builds the node group only.
-Run with an active mesh selected → also adds the modifier and sets defaults.
-
-Tested against Blender 4.2 LTS API. Should work on 4.0+ and 5.x.
+Pure builder module — no operators / UI. All Blender-side entry points call
+`build_group()` to (re)create the "3dbe Lattice" node group, and
+`apply_to_active()` to attach it as a modifier on the active mesh.
 """
 
 import bpy
 
-GROUP_NAME = "3dbe Lattice"
-LOG_TAG    = "[3dbe_lattice]"
+from .constants import GROUP_NAME, LOG_TAG
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -468,12 +442,6 @@ def build_group():
     link(g, smooth.outputs["Geometry"],  outp.inputs["Geometry"])
 
     return g
-
-
-# ────────────────────────────────────────────────────────────────────────────
-# Apply to active object
-# ────────────────────────────────────────────────────────────────────────────
-
 def apply_to_active(group):
     obj = bpy.context.active_object
     if obj is None or obj.type != "MESH":
@@ -492,33 +460,3 @@ def apply_to_active(group):
     print(f"[3dbe_lattice] Modifier added to '{obj.name}'.")
 
 
-def show_popup(title, lines):
-    """Pop a Blender error dialog so the user sees failures without the console."""
-    def draw(self, _ctx):
-        for ln in lines:
-            self.layout.label(text=ln)
-    bpy.context.window_manager.popup_menu(draw, title=title, icon="ERROR")
-
-
-def main():
-    print("=" * 60)
-    print(f"[3dbe_lattice] Blender {bpy.app.version_string}")
-    print(f"[3dbe_lattice] Building node group '{GROUP_NAME}'...")
-    try:
-        g = build_group()
-        print(f"[3dbe_lattice] OK — node group built ({len(g.nodes)} nodes).")
-        apply_to_active(g)
-        print(f"[3dbe_lattice] DONE.")
-    except Exception as e:
-        import traceback
-        tb = traceback.format_exc()
-        print("[3dbe_lattice] *** FAILED ***")
-        print(tb)
-        show_popup(f"{GROUP_NAME} — build failed",
-                   [f"{type(e).__name__}: {e}",
-                    "See System Console for full traceback."])
-        raise
-
-
-if __name__ == "__main__":
-    main()
